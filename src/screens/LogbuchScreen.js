@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { Keyboard } from 'react-native'; // <--- Oben bei den anderen Imports hinzufügen
 
 const dummyData = [
     { id: '1', date: 'Heute', calories: 1850, goal: 2200 },

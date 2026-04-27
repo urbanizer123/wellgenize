@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
+import { Keyboard } from 'react-native'; // <--- Oben bei den anderen Imports hinzufügen
+
 
 export default function TrendScreen() {
     return (

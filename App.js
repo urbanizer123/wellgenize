@@ -4,7 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Hier importieren wir DEINE Dateien aus dem src-Ordner
+// WICHTIG: Prüfe, ob diese Dateien wirklich in src/screens/ liegen!
 import StatusScreen from './src/screens/StatusScreen';
 import LogbuchScreen from './src/screens/LogbuchScreen';
 import TrendScreen from './src/screens/TrendScreen';
@@ -17,26 +17,41 @@ export default function App() {
     const [isFirstLaunch, setIsFirstLaunch] = useState(null);
 
     useEffect(() => {
-        const checkFirstLaunch = async () => {
-            const weight = await AsyncStorage.getItem('user_weight');
-            setIsFirstLaunch(weight === null);
-        };
-        checkFirstLaunch();
+        async function checkWeight() {
+            try {
+                const weight = await AsyncStorage.getItem('user_weight');
+                setIsFirstLaunch(weight === null);
+            } catch (e) {
+                setIsFirstLaunch(true);
+            }
+        }
+        checkWeight();
     }, []);
 
     if (isFirstLaunch === null) {
-        return <View style={{flex:1, justifyContent:'center'}}><ActivityIndicator size="large" color="#2ecc71" /></View>;
+        return (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <ActivityIndicator size="large" color="#2ecc71" />
+            </View>
+        );
     }
 
-    // Wenn kein Gewicht da ist -> SetupScreen (DEIN Welcome Screen)
     if (isFirstLaunch) {
-        return <SetupScreen onComplete={async (w) => {
-            await AsyncStorage.setItem('user_weight', w);
-            setIsFirstLaunch(false);
-        }} />;
+        return (
+            <SetupScreen
+                onComplete={async (w) => {
+                    console.log("Empfange Gewicht in App.js:", w); // Zweiter Check
+                    try {
+                        await AsyncStorage.setItem('user_weight', w);
+                        setIsFirstLaunch(false); // <--- Hier MUSS die App reagieren
+                    } catch (e) {
+                        console.error("Speicherfehler:", e);
+                    }
+                }}
+            />
+        );
     }
 
-    // Wenn Gewicht da ist -> Die 4 Tabs
     return (
         <NavigationContainer>
             <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#2ecc71' }}>
